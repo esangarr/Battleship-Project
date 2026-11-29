@@ -5,6 +5,7 @@ import random as rd
     - Tabero de referencia
     - Ciclo principal
     - Funcionamiento completo
+    - Archivos
 
     Completado
     - Y se pueden agregar botes al tablero
@@ -37,14 +38,14 @@ def loading():
     for l in range(0,2):
         print("*\n~")
 
-def boat_to_board(boat, board):
+def change_board(boat, board, char):
     for j in range(0, len(boat), 2):
         row = boat[j]
         column = boat[j+1]
                 
         elementos_fila = board[row].split(" ")
                 
-        elementos_fila[column] = "B"
+        elementos_fila[column] = char
                 
         board[row] = " ".join(elementos_fila)
 
@@ -55,7 +56,6 @@ def print_board(board):
             print(" " + board[i]) # Agrega un espacio visual a las filas 1-9
         else:
             print(board[i])
-    print(f"\n-------- El tablero se generó exitosamente --------")
 
 def valid_direction(boat, direction):
     match direction:
@@ -153,9 +153,14 @@ def valid_boat(boat):
 
     return valid
 
-def clean_coordinates(i):
+def clean_coordinates(i, mode):
     while True:
-        xy = input(f"us coordenadas (x,y) en el punto {i}: ")
+        match mode:
+            case "get":
+                xy = input(f"Tus coordenadas (x,y) en el punto {i}: ")
+            case "shoot":
+                xy = input(f"Ingresa tus coordenadas de disparo (x,y): ")
+
         xy_splited = xy.split(",")
             
         if len(xy_splited) != 2:
@@ -172,8 +177,12 @@ def clean_coordinates(i):
         if not (1 <= x <= 10 and 1 <= y <= 10):
             print("Las coordenadas deben estar entre 1 y 10.")
             continue
-                
-        c_int = [x, y]
+
+        c_int = [x, y] 
+
+        if mode == "shoot":
+            c_int = [y, x]
+   
         break
     
     return c_int
@@ -182,7 +191,7 @@ def input_coordinates(boat, size):
     print("\nIngresa las coordenadas del tablero donde quieres colocar tu barco. Ingrésalas como x,y (ejemplo: 1,2)")
     
     for i in range(1, size+1):                   
-        xy = clean_coordinates(i)
+        xy = clean_coordinates(i, "get")
         boat.append(xy[1])
         boat.append(xy[0])
 
@@ -308,7 +317,8 @@ def create_bot_boats():
             else:
                 break
 
-        boat_to_board(boat, bot_board)
+        #Comentar esto despues
+        change_board(boat, bot_board, "B")
 
         boats.append(boat)
         print_board(bot_board)
@@ -316,7 +326,7 @@ def create_bot_boats():
         size += 1
 
     print(boats)
-    return bot_board
+    return boats
 
 def create_user_board():
     player_board = create_board()
@@ -335,7 +345,7 @@ def create_user_board():
             else:
                 break
 
-        boat_to_board(boat, player_board)
+        change_board(boat, player_board, "B")
 
         boats.append(boat)
         print(f"\n--------------- Barco {i} Creado  𓊝  Tamaño: {size}---------------")
@@ -344,12 +354,65 @@ def create_user_board():
         size += 1
 
     print(boats)
-    return player_board
+    return player_board, boats
 
+def shoot(shot ,enemyBoats):
+    hit = False
+    for boat in enemyBoats:
+
+        for j in range(0, len(boat)-1, 2):
+            xy_actualBoat = [boat[j], boat[j+1]]
+            print("Buscando barcos en el tablero ...")
+
+            if shot == xy_actualBoat:
+                hit = True
+                break
+
+        if hit:
+            break
+
+    return hit
+
+def user_shoot(referenceBoard, botBoats):
+    print("\n---- Tu turno de disparar ---- ")
+
+    shot_coord = clean_coordinates(0, "shoot")
+
+    hit = shoot(shot_coord, botBoats)
+
+    if hit:
+        change_board(shot_coord, referenceBoard, "X")
+        print_board(referenceBoard)
+        print(f"Felicidades en las coordenadas {shot_coord[0]},{shot_coord[1]} habia un barco")
+    else:
+        change_board(shot_coord, referenceBoard, "I")
+        print_board(referenceBoard)
+        print(f"En las coordenadas {shot_coord[0]},{shot_coord[1]} NO habia un barco")
+
+def bot_shoot(userBoard, userBoats):
+    print("\n---- Turno de la Computadora de disparar ---- ")
+
+    shot_coord = [rd.randint(1,10), rd.randint(1,10)]
+
+    hit = shoot(shot_coord, userBoats)
+
+    if hit:
+        change_board(shot_coord, userBoard, "X")
+        print_board(userBoard)
+        print(f"La computadora le dio a tu barco en las coordenadas {shot_coord[0]},{shot_coord[1]}")
+    else:
+        change_board(shot_coord, userBoard, "I")
+        print_board(userBoard)
+        print(f"La computadora fallo este tiro.")
+
+
+    
 def main(args=0):
     print(f"⋆༺𓆩☠︎︎𓆪༻⋆¡Bienvenido a la Batalla Naval!⋆༺𓆩☠︎︎𓆪༻⋆\n ")
-    create_user_board()
-    #create_bot_boats()
+    userBoard, userBoats = create_user_board()
+    botBoats = create_bot_boats()
+    user_shoot(create_board(),botBoats)
+    bot_shoot(userBoard, userBoats)
 
 if __name__ == "__main__":
     main()
