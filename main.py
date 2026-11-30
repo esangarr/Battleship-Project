@@ -555,6 +555,21 @@ def bot_shoot(userBoard, userBoats):
         print_board(userBoard)
         print(f"La computadora fallo este tiro.")
     
+def impacts_count(board):
+    """Cuenta cuántas casillas con impacto ('X') hay en el tablero.
+
+    Args:
+        board: Lista de cadenas que representa el tablero a revisar.
+
+    Returns:
+        Número total de impactos registrados en el tablero.
+    """
+    impcats = 0
+    for row in board[1:]:
+        
+        impcats = impcats + row.split(" ").count("X")
+    return impcats
+
 def main(args=0):
     """Inicia la partida de Batalla Naval y coordina los turnos.
 
@@ -564,7 +579,8 @@ def main(args=0):
     print(f"⋆༺𓆩☠𓆪༻⋆¡Bienvenido a la Batalla Naval!⋆༺𓆩☠𓆪༻⋆\n ")
     userBoard, userBoats = create_user_board()
     botBoats = create_bot_boats()
-    user_shoot(create_board(),botBoats)
+    referenceBoard = create_board()
+    user_shoot(referenceBoard, botBoats)
     bot_shoot(userBoard, userBoats)
 
 if __name__ == "__main__":
