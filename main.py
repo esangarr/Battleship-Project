@@ -438,7 +438,6 @@ def create_bot_boats():
 
         size += 1
     print("\n------------ Barcos de la computadora generados ------------\n")
-    print(boats)
     return boats
 
 def create_user_board():
@@ -472,7 +471,6 @@ def create_user_board():
         print("\n")
         size += 1
 
-    print(boats)
     return player_board, boats
 
 def shoot(shot ,enemyBoats):
