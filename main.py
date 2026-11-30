@@ -1,24 +1,8 @@
 import random as rd
 
-"""Objetivos de hoy
-    - Archivos
-
-    Completado
-    - Y se pueden agregar botes al tablero
-    - Filtro de colisiones entre barcos (Si se colocan dos barcos en un mismo lugar)
-    - si escribe mal las coordenadas (con un espacio en lugar de coma o letras)
-    - si encima los barcos
-    - el 10 en el tablero desacomodando la fila
-    - Filtro de fomato para coordenadas x,y
-    - Comentarios para funciones
-    - Funciones para disparar
-    - Tabero de referencia
-    - Prints cada que haceer algo (mejora experiencia)
-    - Ciclo principal (Funcionamiento completo)
-
-
-    otras cosas
-    - Comentarios más especificos
+"""
+Natalia Gutiérrez Bernal    A01806280
+Esteban Angeles Arriaga     A01800224
 
 """
 
@@ -52,11 +36,11 @@ def change_board(boat, board, char):
         row = boat[j]
         column = boat[j+1]
                 
-        elementos_fila = board[row].split(" ")
+        row_elements = board[row].split(" ")
                 
-        elementos_fila[column] = char
+        row_elements[column] = char
                 
-        board[row] = " ".join(elementos_fila)
+        board[row] = " ".join(row_elements)
 
 def print_board(board):
     """Imprime el tablero formateado en consola tras una carga breve.
