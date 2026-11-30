@@ -1,7 +1,6 @@
 import random as rd
 
 """Objetivos de hoy
-    - Ciclo principal (Funcionamiento completo)
     - Archivos
 
     Completado
@@ -14,10 +13,11 @@ import random as rd
     - Comentarios para funciones
     - Funciones para disparar
     - Tabero de referencia
+    - Prints cada que haceer algo (mejora experiencia)
+    - Ciclo principal (Funcionamiento completo)
 
 
     otras cosas
-    - Prints cada que haceer algo (mejora experiencia)
     - Comentarios más especificos
 
 """
@@ -567,6 +567,33 @@ def impacts_count(board):
         impcats = impcats + row.split(" ").count("💥")
     return impcats
 
+def save_history(player_name, result, user_impacts, bot_impacts):
+    """Guarda el resultado de la partida en el archivo historial.txt.
+
+    Args:
+        player_name: Nombre del jugador.
+        result: Texto indicando si ganó o perdió.
+        user_impacts: Cantidad de impactos logrados por el jugador.
+        bot_impacts: Cantidad de impactos logrados por la computadora.
+    """
+    with open("historial.txt", "a") as file:
+        file.write(f"Jugador: {player_name} | Resultado: {result} | Tus impactos: {user_impacts} | Impactos bot: {bot_impacts}\n")
+
+    print("\nPartida guardada en historial.txt")
+
+def show_history():
+    """Muestra en consola las partidas guardadas en history.txt."""
+    print("\n--------------- HISTORIAL DE PARTIDAS ---------------")
+
+    try:
+        with open("historial.txt", "r") as file:
+            content = file.read()
+        print(content)
+
+    except FileNotFoundError:
+        print("No hay parditas guardadas. ")
+    print("--------------- HISTORIAL DE PARTIDAS ---------------\n")
+
 def main(args=0):
     """Inicia la partida de Batalla Naval y coordina los turnos.
 
@@ -574,6 +601,13 @@ def main(args=0):
         args: Argumento opcional sin uso actual (por defecto 0).
     """
     print("\n⋆༺𓆩☠𓆪༻⋆¡Bienvenido a la Batalla Naval!⋆༺𓆩☠𓆪༻⋆\n ")
+
+    player_name = input("Ingresa tu nombre de capitán: ")
+
+    option = input("¿Deseas ver el historial de partidas? (s/n): ").lower()
+    if option == "s":
+        show_history()
+
     userBoard, userBoats = create_user_board()
     botBoats = create_bot_boats()
     referenceBoard = create_board()
@@ -585,10 +619,12 @@ def main(args=0):
 
         if impacts_count(userBoard) == 9:
             print("\n----- La computadora hundió todos tus basrcos. Has perdido la partida -----")
+            save_history(player_name, "Derrota", impacts_count(referenceBoard), impacts_count(userBoard))
             break
 
         if impacts_count(referenceBoard) == 9:
             print("\n----- ¡FELICIDADES LOGRALSTE HUNDIR TODOS LOS BARCOS. HAS GANADO LA PARTIDA -----")
+            save_history(player_name, "Victoria", impacts_count(referenceBoard), impacts_count(userBoard))
             break
 
         user_shoot(referenceBoard, botBoats)
