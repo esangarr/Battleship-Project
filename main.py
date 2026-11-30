@@ -92,6 +92,7 @@ def valid_direction(boat, direction):
                 for j in h_list:
                     if right_e != j:
                         valid = False
+                        break
                     else:
                         valid = True
     
@@ -104,6 +105,7 @@ def valid_direction(boat, direction):
                 for j in v_list:
                     if right_e != j:
                         valid = False
+                        break
                     else:
                         valid = True
 
@@ -116,6 +118,7 @@ def valid_direction(boat, direction):
                 for j in h_list:
                     if right_e != j:
                         valid = False
+                        break
                     else:
                         valid = True
                    
@@ -219,11 +222,12 @@ def clean_coordinates(i, mode):
                 xy = input(f"\nIngresa tus coordenadas de disparo (x,y): ")
 
         xy_splited = xy.split(",")
+
             
         if len(xy_splited) != 2:
             print("\nFormato inválido. Usa el formato x,y (ejemplo: 3,4).")
             continue
-                
+
         try:
             x = int(xy_splited[0].strip())
             y = int(xy_splited[1].strip())
@@ -421,19 +425,20 @@ def create_bot_boats():
 
     print("\n------------ Generaando barcos de la Computadora ------------\n")
     for _ in range(1,3+1):
-
+        loading()
         while True:
             boat = random_boat_filtered(size)
             if avoid_colitions(boat, boats):
-                print("----- Colision de barcos detectada -----")
+                print("Colision de barcos detectada...")
                 print("Cambiando la posición del los barcos")
             else:
                 break
-
+        
         boats.append(boat)
 
         size += 1
     print("\n------------ Barcos de la computadora generados ------------\n")
+    print(boats)
     return boats
 
 def create_user_board():
@@ -486,7 +491,6 @@ def shoot(shot ,enemyBoats):
 
         for j in range(0, len(boat)-1, 2):
             xy_actualBoat = [boat[j], boat[j+1]]
-            print("Buscando barcos en el tablero ...")
 
             if shot == xy_actualBoat:
                 hit = True
@@ -517,11 +521,11 @@ def user_shoot(referenceBoard, botBoats):
     if hit:
         change_board(shot_coord, referenceBoard, "💥")
         print_board(referenceBoard)
-        print(f"Felicidades en las coordenadas {shot_coord[0]},{shot_coord[1]} habia un barco")
+        print(f"\n-- Bien hecho, en las coordenadas {shot_coord[1]},{shot_coord[0]} habia un barco --")
     else:
         change_board(shot_coord, referenceBoard, "🚫")
         print_board(referenceBoard)
-        print(f"En las coordenadas {shot_coord[0]},{shot_coord[1]} NO habia un barco")
+        print(f"\n-- En las coordenadas {shot_coord[1]},{shot_coord[0]} NO habia un barco --")
 
 def bot_shoot(userBoard, userBoats):
     """Ejecuta un disparo aleatorio de la computadora contra el jugador.
@@ -542,11 +546,11 @@ def bot_shoot(userBoard, userBoats):
     if hit:
         change_board(shot_coord, userBoard, "💥")
         print_board(userBoard)
-        print(f"La computadora le dio a tu barco en las coordenadas {shot_coord[0]},{shot_coord[1]}")
+        print(f"\n-- La computadora le dio a tu barco en las coordenadas {shot_coord[1]},{shot_coord[0]} --")
     else:
         change_board(shot_coord, userBoard, "🚫")
         print_board(userBoard)
-        print(f"La computadora fallo este tiro.")
+        print(f"\n-- La computadora tiro en {shot_coord[1]},{shot_coord[0]} y fallo el tiro --")
     
 def impacts_count(board):
     """Cuenta cuántas casillas con impacto ('💥') hay en el tablero.
@@ -574,11 +578,24 @@ def main(args=0):
     botBoats = create_bot_boats()
     referenceBoard = create_board()
 
-    print("---- Tableros generados extitosamente ----")
-    print("----------- INICIANDO EL JUEGO -----------\n")
-    
-    user_shoot(referenceBoard, botBoats)
-    bot_shoot(userBoard, userBoats)
+    print("------------- Tableros generados extitosamente -------------")
+    print("-------------------- INICIANDO EL JUEGO --------------------")
+
+    while True:
+
+        if impacts_count(userBoard) == 9:
+            print("\n----- La computadora hundió todos tus basrcos. Has perdido la partida -----")
+            break
+
+        if impacts_count(referenceBoard) == 9:
+            print("\n----- ¡FELICIDADES LOGRALSTE HUNDIR TODOS LOS BARCOS. HAS GANADO LA PARTIDA -----")
+            break
+
+        user_shoot(referenceBoard, botBoats)
+        input("\nPresiona enter para continuar: ")
+        bot_shoot(userBoard, userBoats)
+
+    print("Saliendo del juego . . .\n")
 
 if __name__ == "__main__":
     main()
