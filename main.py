@@ -1,10 +1,7 @@
 import random as rd
 
 """Objetivos de hoy
-    - Funciones para disparar
-    - Tabero de referencia
-    - Ciclo principal
-    - Funcionamiento completo
+    - Ciclo principal (Funcionamiento completo)
     - Archivos
 
     Completado
@@ -14,31 +11,43 @@ import random as rd
     - si encima los barcos
     - el 10 en el tablero desacomodando la fila
     - Filtro de fomato para coordenadas x,y
-
-    
-    Faltante
+    - Comentarios para funciones
+    - Funciones para disparar
+    - Tabero de referencia
 
 
     otras cosas
-    - Comentarios para funciones
     - Prints cada que haceer algo (mejora experiencia)
-    - Comentarios en las fucnines describiendo su funcion
     - Comentarios más especificos
 
 """
 
 def create_board():
+    """Crea y devuelve un tablero de 10x10 inicializado con agua (~).
+
+    Returns:
+        Lista de cadenas que representan el encabezado y las 10 filas
+        del tablero.
+    """
     board = ["  1 2 3 4 5 6 7 8 9 10"]
     for i in range(1,10+1):
         board.append(f"{i} ~ ~ ~ ~ ~ ~ ~ ~ ~ ~")
     return board
 
 def loading():
+    """Muestra una animación simple de carga en la consola."""
     print("Cargando ҉")
     for l in range(0,2):
         print("*\n~")
 
 def change_board(boat, board, char):
+    """Coloca un carácter específico en las coordenadas del tablero.
+
+    Args:
+        boat: Lista plana de coordenadas alternadas [fila, columna, ...].
+        board: Lista de cadenas que representa el tablero a modificar.
+        char: Carácter que se colocará en las posiciones indicadas.
+    """
     for j in range(0, len(boat), 2):
         row = boat[j]
         column = boat[j+1]
@@ -50,6 +59,11 @@ def change_board(boat, board, char):
         board[row] = " ".join(elementos_fila)
 
 def print_board(board):
+    """Imprime el tablero formateado en consola tras una carga breve.
+
+    Args:
+        board: Lista de cadenas que representa el tablero a mostrar.
+    """
     loading()
     for i in range(0, len(board)):
         if i < 10:
@@ -58,6 +72,16 @@ def print_board(board):
             print(board[i])
 
 def valid_direction(boat, direction):
+    """Valida si las coordenadas del barco siguen una línea recta.
+
+    Args:
+        boat: Lista plana de coordenadas [fila, columna, ...].
+        direction: Dirección esperada ('h' horizontal o 'v' vertical).
+
+    Returns:
+        True si el barco está alineado en la dirección dada, False en
+        caso contrario.
+    """
     match direction:
             case "h":
                 h_list = []
@@ -98,6 +122,16 @@ def valid_direction(boat, direction):
     return valid
 
 def valid_continuity(boat, direction):
+    """Verifica que las coordenadas del barco sean consecutivas.
+
+    Args:
+        boat: Lista plana de coordenadas [fila, columna, ...].
+        direction: Dirección del barco ('h' horizontal o 'v' vertical).
+
+    Returns:
+        True si las posiciones son continuas sin espacios intermedios,
+        False en caso contrario.
+    """
     valid = True
     match direction:
         case "h":
@@ -132,6 +166,15 @@ def valid_continuity(boat, direction):
     return valid
 
 def valid_boat(boat):
+    """Comprueba que el barco no esté vacío ni exceda el límite de 10.
+
+    Args:
+        boat: Lista plana de coordenadas [fila, columna, ...].
+
+    Returns:
+        True si todas las coordenadas son menores o iguales a 10, False
+        si la lista está vacía o alguna coordenada sale del tablero.
+    """
 
     if boat == []:
         return False
@@ -154,6 +197,20 @@ def valid_boat(boat):
     return valid
 
 def clean_coordinates(i, mode):
+    """Solicita y valida un par de coordenadas (x,y) ingresadas.
+
+    Repite la solicitud hasta recibir dos enteros separados por coma
+    dentro del rango 1 a 10.
+
+    Args:
+        i: Número de punto actual (usado en el modo 'get').
+        mode: Modo de captura ('get' para colocar barco, 'shoot' para
+            disparar).
+
+    Returns:
+        Lista con dos enteros: [x, y] en modo 'get' o [y, x] en modo
+        'shoot'.
+    """
     while True:
         match mode:
             case "get":
@@ -188,6 +245,12 @@ def clean_coordinates(i, mode):
     return c_int
     
 def input_coordinates(boat, size):
+    """Solicita al usuario las coordenadas para cada casilla del barco.
+
+    Args:
+        boat: Lista donde se agregarán las coordenadas capturadas.
+        size: Cantidad de casillas (tamaño) que ocupa el barco.
+    """
     print("\nIngresa las coordenadas del tablero donde quieres colocar tu barco. Ingrésalas como x,y (ejemplo: 1,2)")
     
     for i in range(1, size+1):                   
@@ -196,6 +259,16 @@ def input_coordinates(boat, size):
         boat.append(xy[0])
 
 def filter_direction(boat, size, direction):
+    """Captura las coordenadas del barco y ajusta su orden según dirección.
+
+    Args:
+        boat: Lista donde se almacenarán las coordenadas del barco.
+        size: Tamaño del barco en casillas.
+        direction: Dirección deseada ('h' horizontal o 'v' vertical).
+
+    Returns:
+        Lista con las coordenadas del barco ajustadas a la dirección.
+    """
     match direction.lower():
         case "h":
             input_coordinates(boat, size)
@@ -219,6 +292,17 @@ def filter_direction(boat, size, direction):
     return boat
 
 def get_user_boat(size):
+    """Obtiene un barco válido del usuario verificando límites y forma.
+
+    Solicita dirección y coordenadas hasta cumplir con las reglas de
+    tablero, alineación y continuidad.
+
+    Args:
+        size: Tamaño del barco a crear.
+
+    Returns:
+        Lista plana de coordenadas válidas del barco.
+    """
     
     direction = input("\n¿En qué dirección irá tu bote, vertical u horizontal? (v-h): ")
 
@@ -247,6 +331,14 @@ def get_user_boat(size):
     return boat
 
 def generate_random_boat(size):
+    """Genera un barco con posición y dirección aleatorias.
+
+    Args:
+        size: Tamaño del barco en casillas.
+
+    Returns:
+        Lista plana de coordenadas generadas aleatoriamente.
+    """
     d_int = rd.randint(1,2)
     
     direction = " "
@@ -271,6 +363,14 @@ def generate_random_boat(size):
     return boat
 
 def random_boat_filtered(size):
+    """Genera un barco aleatorio garantizando que quede dentro del tablero.
+
+    Args:
+        size: Tamaño del barco en casillas.
+
+    Returns:
+        Lista plana de coordenadas válidas dentro de los límites.
+    """
     
     boat = []
 
@@ -286,6 +386,16 @@ def random_boat_filtered(size):
     return boat
  
 def avoid_colitions(boat, boats):
+    """Detecta si un barco colisiona con alguno ya existente.
+
+    Args:
+        boat: Lista plana de coordenadas del barco a verificar.
+        boats: Lista de barcos previamente colocados en el tablero.
+
+    Returns:
+        True si existe al menos una coordenada superpuesta, False si
+        no hay colisiones.
+    """
     
     boat_coord = []
     for i in range(0, len(boat), 2):
@@ -301,6 +411,11 @@ def avoid_colitions(boat, boats):
     return False
 
 def create_bot_boats():
+    """Crea y posiciona tres barcos aleatorios sin colisiones para el bot.
+
+    Returns:
+        Lista de barcos generados para la computadora.
+    """
     bot_board = create_board()
     boats = []
 
@@ -329,6 +444,12 @@ def create_bot_boats():
     return boats
 
 def create_user_board():
+    """Crea el tablero del jugador y permite colocar tres barcos.
+
+    Returns:
+        Tupla con el tablero del jugador (player_board) y la lista de
+        sus barcos (boats).
+    """
     player_board = create_board()
     boats = []
     print_board(player_board)
@@ -357,6 +478,16 @@ def create_user_board():
     return player_board, boats
 
 def shoot(shot ,enemyBoats):
+    """Evalúa si un disparo impacta algún barco enemigo.
+
+    Args:
+        shot: Lista de dos enteros con las coordenadas del disparo.
+        enemyBoats: Lista de barcos enemigos en el tablero.
+
+    Returns:
+        True si el disparo coincide con una posición ocupada, False en
+        caso contrario.
+    """
     hit = False
     for boat in enemyBoats:
 
@@ -374,6 +505,16 @@ def shoot(shot ,enemyBoats):
     return hit
 
 def user_shoot(referenceBoard, botBoats):
+    """Ejecuta el turno de disparo del jugador y actualiza el tablero.
+
+    Marca 'X' en caso de impacto o 'I' en caso de fallo sobre el
+    tablero de referencia.
+
+    Args:
+        referenceBoard: Tablero donde se registran los disparos del
+            jugador.
+        botBoats: Lista de barcos de la computadora.
+    """
     print("\n---- Tu turno de disparar ---- ")
 
     shot_coord = clean_coordinates(0, "shoot")
@@ -390,6 +531,15 @@ def user_shoot(referenceBoard, botBoats):
         print(f"En las coordenadas {shot_coord[0]},{shot_coord[1]} NO habia un barco")
 
 def bot_shoot(userBoard, userBoats):
+    """Ejecuta un disparo aleatorio de la computadora contra el jugador.
+
+    Marca 'X' si impacta un barco o 'I' si falla en el tablero del
+    usuario.
+
+    Args:
+        userBoard: Tablero del jugador donde se marca el disparo.
+        userBoats: Lista de barcos del jugador.
+    """
     print("\n---- Turno de la Computadora de disparar ---- ")
 
     shot_coord = [rd.randint(1,10), rd.randint(1,10)]
@@ -404,11 +554,14 @@ def bot_shoot(userBoard, userBoats):
         change_board(shot_coord, userBoard, "I")
         print_board(userBoard)
         print(f"La computadora fallo este tiro.")
-
-
     
 def main(args=0):
-    print(f"⋆༺𓆩☠︎︎𓆪༻⋆¡Bienvenido a la Batalla Naval!⋆༺𓆩☠︎︎𓆪༻⋆\n ")
+    """Inicia la partida de Batalla Naval y coordina los turnos.
+
+    Args:
+        args: Argumento opcional sin uso actual (por defecto 0).
+    """
+    print(f"⋆༺𓆩☠𓆪༻⋆¡Bienvenido a la Batalla Naval!⋆༺𓆩☠𓆪༻⋆\n ")
     userBoard, userBoats = create_user_board()
     botBoats = create_bot_boats()
     user_shoot(create_board(),botBoats)
